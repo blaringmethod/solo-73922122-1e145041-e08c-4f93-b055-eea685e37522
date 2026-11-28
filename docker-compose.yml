@@ -1,0 +1,21 @@
+services:
+  prompter:
+    build: .
+    image: stage-prompter:latest
+    container_name: stage-prompter
+    ports:
+      - "8000:8000"
+    environment:
+      # SQLite 保存在挂载卷中，容器重建后听记不丢
+      DATABASE_URL: sqlite:////data/prompter.db
+    volumes:
+      - prompter-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/').status==200 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  prompter-data:
